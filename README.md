@@ -1,4 +1,4 @@
-# 1º Checkpoint - 2º Semestre: Docker Compose
+# 1º Checkpoint - 2º Semestre: Docker Compose - Projeto DimDim
 
 Este projeto faz parte da disciplina de **DevOps Tools & Cloud Computing** na FIAP. O objetivo é realizar a migração de uma arquitetura tradicional para uma arquitetura moderna e eficiente utilizando containerização com Docker Compose.
 
@@ -54,5 +54,4 @@ docker-compose up --build
 
 ## Grupo
 * **
-
 **Equipe DimDim - FIAP 2026**

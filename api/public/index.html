@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DimDim - Sistema de Modernização</title>
+    <style>
+        :root {
+            --bg: #f8f9fa;
+            --text: #212529;
+            --primary: #343a40;
+            --border: #dee2e6;
+            --white: #ffffff;
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            max-width: 700px; 
+            margin: 0 auto; 
+            padding: 40px 20px; 
+            background: var(--bg); 
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        h2 { 
+            font-weight: 500; 
+            letter-spacing: -0.5px; 
+            margin-bottom: 30px;
+            color: var(--primary);
+        }
+
+        .container { 
+            background: var(--white); 
+            padding: 30px; 
+            border-radius: 4px; 
+            border: 1px solid var(--border);
+        }
+
+        .input-group { 
+            display: flex; 
+            gap: 10px; 
+            margin-bottom: 30px; 
+        }
+
+        input { 
+            flex: 1; 
+            padding: 12px; 
+            border: 1px solid var(--border); 
+            border-radius: 4px; 
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus { border-color: var(--primary); }
+
+        button { 
+            padding: 10px 20px; 
+            cursor: pointer; 
+            background: var(--primary); 
+            color: var(--white); 
+            border: none; 
+            border-radius: 4px; 
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.9; }
+
+        button.secondary {
+            background: none;
+            color: #6c757d;
+            border: 1px solid var(--border);
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        button.secondary:hover {
+            background: #f8f9fa;
+            color: var(--primary);
+        }
+
+        ul { list-style: none; padding: 0; margin-top: 20px; }
+
+        li { 
+            padding: 15px 0; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 1px solid var(--border); 
+        }
+
+        li:last-child { border-bottom: none; }
+
+        .frase-texto { font-size: 15px; color: #495057; padding-right: 20px; }
+
+        .actions { display: flex; gap: 8px; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Frases de Modernização</h2>
+        
+        <div class="input-group">
+            <input type="text" id="novaFrase" placeholder="Escreva uma nova frase...">
+            <button onclick="adicionar()">Salvar</button>
+        </div>
+
+        <ul id="lista"></ul>
+    </div>
+
+    <script>
+        async function carregar() {
+            const res = await fetch('/api/frases');
+            const frases = await res.json();
+            const lista = document.getElementById('lista');
+            lista.innerHTML = frases.map(f => `
+                <li>
+                    <span class="frase-texto">${f.texto}</span>
+                    <div class="actions">
+                        <button class="secondary" onclick="editar(${f.id}, '${f.texto}')">EDITAR</button>
+                        <button class="secondary" onclick="excluir(${f.id})">REMOVER</button>
+                    </div>
+                </li>
+            `).join('');
+        }
+
+        async function adicionar() {
+            const texto = document.getElementById('novaFrase').value;
+            if(!texto) return;
+            await fetch('/api/frases', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ texto })
+            });
+            document.getElementById('novaFrase').value = '';
+            carregar();
+        }
+
+        async function excluir(id) {
+            if(confirm("Deseja remover esta frase?")) {
+                await fetch(`/api/frases/${id}`, { method: 'DELETE' });
+                carregar();
+            }
+        }
+
+        async function editar(id, textoAntigo) {
+            const novoTexto = prompt("Atualizar conteúdo:", textoAntigo);
+            if (novoTexto && novoTexto !== textoAntigo) {
+                await fetch(`/api/frases/${id}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ texto: novoTexto })
+                });
+                carregar();
+            }
+        }
+
+        carregar();
+    </script>
+</body>
+</html>
