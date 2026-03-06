@@ -52,6 +52,23 @@ docker-compose up --build
 
 ---
 
+## Troubleshooting (Resolução de Problemas)
+
+Caso encontre dificuldades ao rodar o projeto, verifique os pontos abaixo:
+
+- **Porta 3000 ou 5432 já em uso:** Certifique-se de que não existem outras instâncias do Node ou PostgreSQL rodando localmente fora do Docker. Você pode parar tudo o que estiver no Docker com docker-compose down.
+
+- **Erro de conexão com o Banco de Dados:** A API possui uma dependência do healthcheck do banco de dados. Se a API falhar ao iniciar, verifique se o container postgres-dimdim está saudável com o comando docker ps.
+
+- **Containers não atualizam após mudanças no código:** Se você alterar o arquivo index.js ou o Dockerfile, force a reconstrução das imagens utilizando: docker-compose up --build.
+
+- **Persistência de dados:** Se houver erro na estrutura das tabelas após alterar o init.sql, você deve remover o volume persistente para que o banco seja reiniciado do zero com: docker-compose down -v.
+
+- **Docker Desktop (Windows/Mac):** Verifique se o serviço do Docker está efetivamente em execução antes de disparar os comandos no terminal.
+
+---
+
 ## Grupo
-* **
-**Equipe DimDim - FIAP 2026**
+- **RM561061** - Arthur Thomas Mariano de Souza
+- **RM559873** - Davi Cavalcanti Jorge
+- **RM559728** - Mateus da Silveira Lima
